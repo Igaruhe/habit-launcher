@@ -12,16 +12,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans
 p{color:var(--mute);margin:8px 0}
 /* The button: soft "breathing" halo while waiting, squish on press, ripple + burst on tap. */
 a.btn{position:relative;display:block;overflow:hidden;background:var(--leaf);color:var(--bg);text-decoration:none;font-weight:700;padding:18px 24px;border-radius:14px;font-size:20px;margin:16px 0;
-  -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .12s ease;animation:breathe 2.6s ease-in-out infinite}
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .12s ease;animation:breathe 2.6s ease-in-out infinite,float 3.2s ease-in-out infinite}
+/* Light sheen that sweeps across the button every few seconds. */
+a.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,color-mix(in srgb,var(--bg) 35%,transparent) 50%,transparent 65%);transform:translateX(-120%);animation:sheen 4.5s ease-in-out 1s infinite;pointer-events:none}
 a.btn:active,a.btn.down{transform:scale(.95)}
+a.btn.down::after,a.btn.pop::after{animation-play-state:paused}
 a.btn.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
-@keyframes breathe{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--leaf) 35%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--leaf) 0%,transparent)}}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--leaf) 45%,transparent)}70%,100%{box-shadow:0 0 0 16px color-mix(in srgb,var(--leaf) 0%,transparent)}}
+/* Float uses the separate translate property so it never fights the press squish (transform). */
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes sheen{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
 @keyframes pop{0%{transform:scale(.95)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .ripple{position:absolute;border-radius:50%;background:var(--bg);opacity:.35;transform:scale(0);pointer-events:none;animation:ripple .6s ease-out forwards}
 @keyframes ripple{to{transform:scale(1);opacity:0}}
 .spark{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:9;animation:fly .7s ease-out forwards}
 @keyframes fly{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
-@media(prefers-reduced-motion:reduce){a.btn,a.btn.pop{animation:none}.spark{display:none}.ripple{animation-duration:.01s}}
+@media(prefers-reduced-motion:reduce){a.btn,a.btn.pop,a.btn::after{animation:none}a.btn::after{display:none}.spark{display:none}.ripple{animation-duration:.01s}}
 </style>
 </head>
 <body>
