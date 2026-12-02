@@ -6,11 +6,22 @@
 <meta name="robots" content="noindex">
 <title>Open app</title>
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#12201a;--leaf:#1d6b45;--mute:#566960}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1611;--ink:#e8f1eb;--leaf:#5ccc8b;--mute:#9db2a6}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box;text-align:center}
-a.btn{display:block;background:var(--leaf);color:var(--bg);text-decoration:none;font-weight:700;padding:18px 24px;border-radius:14px;font-size:20px;margin:16px 0}
+:root{color-scheme:light dark;--bg:#fff;--ink:#12201a;--leaf:#1d6b45;--mute:#566960;--pop1:#f4b942;--pop2:#e86a92;--pop3:#5ccc8b}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1611;--ink:#e8f1eb;--leaf:#5ccc8b;--mute:#9db2a6;--pop1:#f7cc6a;--pop2:#f08bab;--pop3:#a7e8c3}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box;text-align:center;overflow-x:hidden}
 p{color:var(--mute);margin:8px 0}
+/* The button: soft "breathing" halo while waiting, squish on press, ripple + burst on tap. */
+a.btn{position:relative;display:block;overflow:hidden;background:var(--leaf);color:var(--bg);text-decoration:none;font-weight:700;padding:18px 24px;border-radius:14px;font-size:20px;margin:16px 0;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .12s ease;animation:breathe 2.6s ease-in-out infinite}
+a.btn:active,a.btn.down{transform:scale(.95)}
+a.btn.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--leaf) 35%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--leaf) 0%,transparent)}}
+@keyframes pop{0%{transform:scale(.95)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.ripple{position:absolute;border-radius:50%;background:var(--bg);opacity:.35;transform:scale(0);pointer-events:none;animation:ripple .6s ease-out forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.spark{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:9;animation:fly .7s ease-out forwards}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){a.btn,a.btn.pop{animation:none}.spark{display:none}.ripple{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -31,8 +42,40 @@ var APPS={
   headspace:{name:'Headspace',url:android?'intent://home#Intent;scheme=headspace;package=com.getsomeheadspace.android;S.browser_fallback_url='+encodeURIComponent('https://www.headspace.com/')+';end':'https://www.headspace.com/'},
   obsidian:{name:'Obsidian',url:android?'intent://'+daily+'#Intent;scheme=obsidian;package=md.obsidian;end':'obsidian://'+daily}
 };
-var a=APPS[app],go=document.getElementById('go');
-if(a){go.textContent='Open '+a.name;go.href=a.url}else{go.style.display='none';document.getElementById('msg').textContent='Unknown app.'}
+var a=APPS[app],go=document.getElementById('go'),msg=document.getElementById('msg');
+if(a){go.textContent='Open '+a.name;go.href=a.url}else{go.style.display='none';msg.textContent='Unknown app.'}
+
+// Animation only. It never stops or delays the link: the browser follows go.href on the
+// same tap as usual, so Chrome still treats the app launch as a real user tap.
+var COLORS=['--pop1','--pop2','--pop3','--leaf'];
+function ripple(e){
+  var r=go.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=document.createElement('span');
+  d.className='ripple';d.style.width=d.style.height=s+'px';
+  d.style.left=(e.clientX-r.left-s/2)+'px';d.style.top=(e.clientY-r.top-s/2)+'px';
+  go.appendChild(d);setTimeout(function(){d.remove()},700);
+}
+function burst(x,y){
+  for(var i=0;i<12;i++){
+    var p=document.createElement('span'),ang=(i/12)*Math.PI*2+Math.random()*.4,dist=50+Math.random()*40;
+    p.className='spark';p.style.left=x+'px';p.style.top=y+'px';
+    p.style.background='var('+COLORS[i%COLORS.length]+')';
+    p.style.setProperty('--dx',Math.cos(ang)*dist+'px');p.style.setProperty('--dy',Math.sin(ang)*dist+'px');
+    document.body.appendChild(p);(function(p){setTimeout(function(){p.remove()},800)})(p);
+  }
+}
+go.addEventListener('pointerdown',function(e){go.classList.add('down');ripple(e)});
+['pointerup','pointercancel','pointerleave'].forEach(function(t){go.addEventListener(t,function(){go.classList.remove('down')})});
+go.addEventListener('click',function(e){
+  // Keyboard "clicks" have no pointer position, so use the button's centre.
+  var r=go.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2;
+  go.classList.remove('pop');void go.offsetWidth;go.classList.add('pop');
+  burst(x,y);
+  if(a)msg.textContent='Opening '+a.name+'… 🌱';
+});
+// When you come back to this tab after the app opened.
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&a&&msg.textContent.indexOf('Opening')===0)msg.textContent='Welcome back! You can close this tab now.';
+});
 </script>
 </body>
 </html>
