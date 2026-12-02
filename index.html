@@ -4,87 +4,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Open app</title>
+<title>Breathe, then open</title>
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#12201a;--leaf:#1d6b45;--mute:#566960;--pop1:#f4b942;--pop2:#e86a92;--pop3:#5ccc8b}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1611;--ink:#e8f1eb;--leaf:#5ccc8b;--mute:#9db2a6;--pop1:#f7cc6a;--pop2:#f08bab;--pop3:#a7e8c3}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box;text-align:center;overflow-x:hidden}
-p{color:var(--mute);margin:8px 0}
-/* The button: soft "breathing" halo while waiting, squish on press, ripple + burst on tap. */
-a.btn{position:relative;display:block;overflow:hidden;background:var(--leaf);color:var(--bg);text-decoration:none;font-weight:700;padding:18px 24px;border-radius:14px;font-size:20px;margin:16px 0;
-  -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .12s ease;animation:breathe 2.4s ease-out infinite,float 3s ease-in-out infinite}
-/* Light sheen that sweeps across the button every few seconds. */
-a.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,color-mix(in srgb,var(--bg) 55%,transparent) 50%,transparent 65%);transform:translateX(-120%);animation:sheen 3s ease-in-out .6s infinite;pointer-events:none}
-a.btn:active,a.btn.down{transform:scale(.95)}
-a.btn.down::after,a.btn.pop::after{animation-play-state:paused}
-a.btn.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
-@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--leaf) 70%,transparent)}80%,100%{box-shadow:0 0 0 26px color-mix(in srgb,var(--leaf) 0%,transparent)}}
-/* Float uses the separate translate property so it never fights the press squish (transform). */
-@keyframes float{0%,100%{translate:0 0;scale:1}50%{translate:0 -10px;scale:1.04}}
-@keyframes sheen{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
-@keyframes pop{0%{transform:scale(.95)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
-.ripple{position:absolute;border-radius:50%;background:var(--bg);opacity:.35;transform:scale(0);pointer-events:none;animation:ripple .6s ease-out forwards}
-@keyframes ripple{to{transform:scale(1);opacity:0}}
-.spark{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:9;animation:fly .7s ease-out forwards}
-@keyframes fly{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
-/* With Android "Remove animations" on: no movement, just a calm glow that fades in and out. */
-@keyframes glow{0%,100%{box-shadow:0 0 0 6px color-mix(in srgb,var(--leaf) 10%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--leaf) 45%,transparent)}}
-@media(prefers-reduced-motion:reduce){a.btn,a.btn.pop{animation:glow 2.4s ease-in-out infinite}a.btn::after{display:none}.spark{display:none}.ripple{animation-duration:.01s}}
+:root{color-scheme:light dark;--bg:#fbfaf6;--ink:#12201a;--leaf:#1d6b45;--mute:#7b8a82}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1611;--ink:#e8f1eb;--leaf:#5ccc8b;--mute:#86998f}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent;text-align:center}
+main{display:grid;justify-items:center;gap:22px}
+/* The orb is the button. Tapping it at any moment opens the app. */
+#go{position:relative;display:grid;place-items:center;width:min(70vw,280px);aspect-ratio:1;text-decoration:none;user-select:none;touch-action:manipulation;outline:none}
+#orb{position:absolute;inset:0;border-radius:50%;background:var(--leaf);transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out}
+#ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--leaf);opacity:.25}
+#cue{position:relative;color:var(--bg);font-weight:700;font-size:20px;transition:opacity .4s;padding:0 12px}
+#how{color:var(--mute);font-size:14px;min-height:1.4em;transition:opacity .6s}
+#dots{display:flex;gap:8px;justify-content:center}
+#dots i{width:7px;height:7px;border-radius:50%;background:var(--mute);opacity:.3;transition:opacity .4s}
+#dots i.on{opacity:1}
+#name{color:var(--mute);font-size:15px}
+#again{display:none;padding:10px 18px;border-radius:999px;background:var(--leaf);color:var(--bg);font-weight:700;text-decoration:none}
+#why{position:fixed;bottom:10px;left:0;right:0;font-size:12px;color:var(--mute)}
+#why summary{list-style:none;cursor:pointer;opacity:.7}
+#why summary::-webkit-details-marker{display:none}
+#why p{margin:6px auto 0;max-width:320px;padding:0 16px}
+#why a{color:inherit}
+#flood{position:fixed;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:var(--leaf);transform:scale(0);pointer-events:none}
+#flood.go{transition:transform .55s cubic-bezier(.6,0,.4,1);transform:scale(60)}
+.fade{opacity:0}
+@media(prefers-reduced-motion:reduce){#orb{transition:none!important;transform:scale(.8)!important}#flood.go{transition:none}}
 </style>
 </head>
 <body>
 <main>
-<p id="msg">Tap to open the app.</p>
-<a class="btn" id="go" href="#">Open</a>
-<p>When you are done, close this tab to go back to Habit Hub.</p>
+  <a id="go" href="#" aria-label="Open the app">
+    <span id="ring"></span><span id="orb"></span><span id="cue"></span>
+  </a>
+  <div id="how">in through the nose · out through the mouth</div>
+  <div id="dots"></div>
+  <div id="name"></div>
+  <a id="again" href="#">Tap again to open</a>
 </main>
-<small id="ver" style="position:fixed;bottom:8px;left:0;right:0;color:var(--mute);opacity:.6;font-size:12px">v3</small>
+<div id="flood"></div>
+<details id="why"><summary>v4 · why this breath?</summary>
+<p>It's a "cyclic sigh": two breaths in, one long breath out. In a Stanford study, 5 minutes a day of it lifted mood a bit more than mindfulness meditation (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/">Balban et al., 2023</a>). Here it's just a mini version. Stop if you feel dizzy.</p>
+</details>
 <script>
-// Builds an Android intent:// link (Chrome docs: developer.chrome.com/docs/android/intents).
-// Chrome only launches an app from a tap, so the user taps the button once.
-// Options come in the URL fragment (#app=...&content=...), which browsers never send to the server.
+// App links (Chrome docs: developer.chrome.com/docs/android/intents). Options come in the URL fragment
+// (#app=...&content=...&mode=overwrite), which browsers never send to the server.
 var q=new URLSearchParams(location.hash.slice(1)||location.search),app=q.get('app'),c=q.get('content')||'';
-// mode=overwrite replaces today's daily note with the content; otherwise the content is added at the end.
 var mode=q.get('mode')==='overwrite'?'overwrite':'append';
 var android=/Android/i.test(navigator.userAgent),daily='daily'+(c?'?'+mode+'=true&content='+encodeURIComponent(c):'');
 var APPS={
   headspace:{name:'Headspace',url:android?'intent://home#Intent;scheme=headspace;package=com.getsomeheadspace.android;S.browser_fallback_url='+encodeURIComponent('https://www.headspace.com/')+';end':'https://www.headspace.com/'},
   obsidian:{name:'Obsidian',url:android?'intent://'+daily+'#Intent;scheme=obsidian;package=md.obsidian;end':'obsidian://'+daily}
 };
-var a=APPS[app],go=document.getElementById('go'),msg=document.getElementById('msg');
-if(a){go.textContent='Open '+a.name;go.href=a.url}else{go.style.display='none';msg.textContent='Unknown app.'}
+var a=APPS[app],$=function(id){return document.getElementById(id)};
+var go=$('go'),orb=$('orb'),cue=$('cue'),how=$('how'),dots=$('dots'),nm=$('name'),again=$('again');
+if(!a){cue.textContent='Unknown app';how.textContent='';throw 0}
+go.href=again.href=a.url;
 
-// Animation only. It never stops or delays the link: the browser follows go.href on the
-// same tap as usual, so Chrome still treats the app launch as a real user tap.
-var COLORS=['--pop1','--pop2','--pop3','--leaf'];
-function ripple(e){
-  var r=go.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=document.createElement('span');
-  d.className='ripple';d.style.width=d.style.height=s+'px';
-  d.style.left=(e.clientX-r.left-s/2)+'px';d.style.top=(e.clientY-r.top-s/2)+'px';
-  go.appendChild(d);setTimeout(function(){d.remove()},700);
+// Guided cyclic sigh: a deep breath in, a short top-up breath in, then a long slow breath out.
+var BREATHS=Math.min(5,Math.max(1,+q.get('breaths')||2));
+var STEPS=[['breathe in',2400,.88],['a little more',1000,1],['slowly out',6000,.55]];
+dots.innerHTML=new Array(BREATHS+1).join('<i></i>');
+nm.textContent='Tap the circle any time to open '+a.name;
+
+var timer,done=false,leaving=false;
+function say(t){cue.classList.add('fade');setTimeout(function(){cue.textContent=t;cue.classList.remove('fade')},200)}
+function step(n){
+  if(leaving)return;
+  var cycle=Math.floor(n/3),s=STEPS[n%3];
+  if(cycle>=BREATHS){finish();return}
+  if(n%3===0)dots.children[cycle].classList.add('on');
+  if(n===3)how.classList.add('fade');       // the "nose / mouth" hint only for the first breath
+  say(s[0]);orb.style.transitionDuration=s[1]+'ms';orb.style.transform='scale('+s[2]+')';
+  timer=setTimeout(function(){step(n+1)},s[1]);
 }
-function burst(x,y){
-  for(var i=0;i<12;i++){
-    var p=document.createElement('span'),ang=(i/12)*Math.PI*2+Math.random()*.4,dist=50+Math.random()*40;
-    p.className='spark';p.style.left=x+'px';p.style.top=y+'px';
-    p.style.background='var('+COLORS[i%COLORS.length]+')';
-    p.style.setProperty('--dx',Math.cos(ang)*dist+'px');p.style.setProperty('--dy',Math.sin(ang)*dist+'px');
-    document.body.appendChild(p);(function(p){setTimeout(function(){p.remove()},800)})(p);
-  }
+function finish(){
+  done=true;say('Open '+a.name);
+  orb.style.transitionDuration='1200ms';orb.style.transform='scale(.8)';
+  nm.classList.add('fade');
 }
-go.addEventListener('pointerdown',function(e){go.classList.add('down');ripple(e)});
-['pointerup','pointercancel','pointerleave'].forEach(function(t){go.addEventListener(t,function(){go.classList.remove('down')})});
+// Start after a short pause so the page has settled.
+cue.textContent='';setTimeout(function(){step(0)},700);
+
+// Tapping opens the app: a quick colour fill, then the app, all well inside the time
+// Chrome allows after a real tap. If the app still hasn't opened, offer a plain link.
 go.addEventListener('click',function(e){
-  // Keyboard "clicks" have no pointer position, so use the button's centre.
-  var r=go.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2;
-  go.classList.remove('pop');void go.offsetWidth;go.classList.add('pop');
-  burst(x,y);
-  if(a)msg.textContent='Opening '+a.name+'… 🌱';
+  e.preventDefault();if(leaving)return;leaving=true;clearTimeout(timer);
+  $('flood').classList.add('go');
+  setTimeout(function(){location.href=a.url},450);
+  setTimeout(function(){if(document.visibilityState==='visible'){again.style.display='inline-block';$('flood').classList.remove('go')}},2600);
 });
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('ver').textContent='v3 · calm mode (phone animations are off)';
-// When you come back to this tab after the app opened.
+// Back from the app: reset quietly.
 document.addEventListener('visibilitychange',function(){
-  if(document.visibilityState==='visible'&&a&&msg.textContent.indexOf('Opening')===0)msg.textContent='Welcome back! You can close this tab now.';
+  if(document.visibilityState==='visible'&&leaving){
+    $('flood').classList.remove('go');again.style.display='none';leaving=false;
+    cue.textContent='Done? Close this tab 👋';nm.classList.add('fade');how.classList.add('fade');
+  }
 });
 </script>
 </body>
