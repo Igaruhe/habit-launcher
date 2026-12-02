@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Open app · preview</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf6;--ink:#12201a;--leaf:#1d6b45;--leaf2:#3fa36b;--mute:#7b8a82;--sun:#f4b942;--pink:#e86a92;--shell:#fffdf7;--shell-line:#d9cfbf;--soil:#c9b79c}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1611;--ink:#e8f1eb;--leaf:#5ccc8b;--leaf2:#8fe0b1;--mute:#86998f;--sun:#f7cc6a;--pink:#f08bab;--shell:#f3eee2;--shell-line:#b8ad99;--soil:#5b4d3c}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;grid-auto-flow:row;align-content:center;justify-items:center;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#go{display:grid;justify-items:center;gap:6px;text-decoration:none;color:inherit;cursor:pointer;user-select:none;touch-action:manipulation;outline:none}
+#go svg{width:min(62vw,260px);height:auto;overflow:visible}
+#name{font-weight:700;font-size:22px;letter-spacing:.3px;transition:opacity .4s}
+#hint{position:fixed;bottom:56px;left:0;right:0;text-align:center;color:var(--mute);font-size:15px;opacity:0;transition:opacity .4s}
+#hint.on{opacity:1}
+#again{display:none;margin-top:10px;padding:10px 18px;border-radius:999px;background:var(--leaf);color:var(--bg);font-weight:700;text-decoration:none}
+nav{position:fixed;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;font-size:13px}
+nav a{color:var(--mute);text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--mute) 40%,transparent)}
+nav a.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hide{display:none}
+
+/* ---------- 1. Seed: tap it and it grows into a flower ---------- */
+.seed .sway{transform-origin:100px 205px;animation:sway 3.4s ease-in-out infinite}
+@keyframes sway{0%,100%{rotate:-4deg}50%{rotate:4deg}}
+.seed .stem{stroke:var(--leaf);stroke-width:6;fill:none;stroke-linecap:round;stroke-dasharray:140;stroke-dashoffset:140}
+.seed .leaf{fill:var(--leaf2);transform:scale(0);transform-box:fill-box}
+.seed .leaf.l{transform-origin:100% 100%}.seed .leaf.r{transform-origin:0 100%}
+.seed .petal{fill:var(--pink);transform:scale(0);transform-box:fill-box;transform-origin:center}
+.seed .core{fill:var(--sun);transform:scale(0);transform-box:fill-box;transform-origin:center}
+.seed .bean{fill:var(--leaf);transform-box:fill-box;transform-origin:center bottom}
+.seed.go .sway{animation:none}
+.seed.go .bean{animation:squish .35s ease-out forwards}
+.seed.go .stem{animation:draw .6s .2s ease-out forwards}
+.seed.go .leaf{animation:popin .4s .55s cubic-bezier(.3,1.6,.5,1) forwards}
+.seed.go .petal{animation:popin .45s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(.8s + var(--i)*70ms)}
+.seed.go .core{animation:popin .4s 1.15s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes squish{40%{transform:scale(1.25,.7)}100%{transform:scale(.9,.8)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes popin{to{transform:scale(1)}}
+
+/* ---------- 2. Egg: it wobbles, cracks, and something hatches ---------- */
+.egg .whole{transform-origin:100px 230px;animation:wobble 3.2s ease-in-out infinite}
+@keyframes wobble{0%,70%,100%{rotate:0deg}76%{rotate:-6deg}82%{rotate:5deg}88%{rotate:-3deg}94%{rotate:1deg}}
+.egg .shell{fill:var(--shell);stroke:var(--shell-line);stroke-width:3}
+.egg .crack{fill:none;stroke:var(--shell-line);stroke-width:3;stroke-linejoin:round;stroke-dasharray:240;stroke-dashoffset:240}
+.egg .top{transform-box:view-box;transform-origin:150px 130px}
+.egg .chick{transform:translateY(70px)}
+.egg.go .whole{animation:shake .45s linear}
+@keyframes shake{20%{rotate:-8deg}40%{rotate:8deg}60%{rotate:-6deg}80%{rotate:4deg}100%{rotate:0deg}}
+.egg.go .crack{animation:draw .35s .4s ease-out forwards}
+.egg.go .top{animation:lift .7s .8s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes lift{to{transform:translate(70px,-90px) rotate(40deg);opacity:0}}
+.egg.go .chick{animation:rise .55s .9s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes rise{to{transform:translateY(-14px)}}
+.egg .wing{transform-box:fill-box;transform-origin:top center}
+.egg.go .wing{animation:flap .25s 1.4s ease-in-out 3 alternate}
+@keyframes flap{to{rotate:-35deg}}
+
+/* ---------- 3. Breathe: one calm breath, then the colour fills the screen ---------- */
+.breathe .orb{transform-box:fill-box;transform-origin:center;animation:breath 5s ease-in-out infinite}
+.breathe .ring{fill:none;stroke:var(--leaf);stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;animation:ringout 5s ease-out infinite}
+.breathe .ring.b{animation-delay:2.5s}
+@keyframes breath{0%,100%{transform:scale(.82)}50%{transform:scale(1)}}
+@keyframes ringout{0%{transform:scale(.8);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+#flood{position:fixed;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:var(--leaf);transform:scale(0);pointer-events:none}
+.breathe.go .orb{animation:inhale .6s ease-in forwards}
+@keyframes inhale{0%{transform:scale(.9)}100%{transform:scale(1.12)}}
+.breathe.go .ring{animation:none;opacity:0}
+.flood-go{animation:flood .7s .45s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes flood{to{transform:scale(60)}}
+.breathe.go #name{opacity:0}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<a id="go" href="#">
+  <!-- 1. Seed -->
+  <svg class="seed hide" viewBox="0 0 200 240" aria-hidden="true">
+    <ellipse cx="100" cy="222" rx="70" ry="12" fill="var(--soil)"/>
+    <g class="sway">
+      <path class="stem" d="M100 205 C 92 170, 108 130, 100 75"/>
+      <ellipse class="leaf l" cx="78" cy="150" rx="22" ry="10" transform="rotate(-25 78 150)"/>
+      <ellipse class="leaf r" cx="122" cy="128" rx="22" ry="10" transform="rotate(25 122 128)"/>
+      <g>
+        <circle class="petal" style="--i:0" cx="100" cy="52" r="15"/>
+        <circle class="petal" style="--i:1" cx="122" cy="68" r="15"/>
+        <circle class="petal" style="--i:2" cx="113" cy="94" r="15"/>
+        <circle class="petal" style="--i:3" cx="87" cy="94" r="15"/>
+        <circle class="petal" style="--i:4" cx="78" cy="68" r="15"/>
+        <circle class="core" cx="100" cy="74" r="13"/>
+      </g>
+      <ellipse class="bean" cx="100" cy="205" rx="20" ry="14"/>
+    </g>
+  </svg>
+  <!-- 2. Egg -->
+  <svg class="egg hide" viewBox="0 0 200 240" aria-hidden="true">
+    <defs>
+      <path id="eggp" d="M100 22 C 148 22 172 112 172 150 C 172 200 140 232 100 232 C 60 232 28 200 28 150 C 28 112 52 22 100 22Z"/>
+      <clipPath id="ctop"><polygon points="0,0 200,0 200,132 172,140 150,122 125,142 100,122 75,142 50,122 28,140 0,132"/></clipPath>
+      <clipPath id="cbot"><polygon points="0,132 28,140 50,122 75,142 100,122 125,142 150,122 172,140 200,132 200,260 0,260"/></clipPath>
+    </defs>
+    <g class="whole">
+      <g class="chick">
+        <circle cx="100" cy="118" r="40" fill="var(--sun)"/>
+        <ellipse class="wing" cx="64" cy="128" rx="9" ry="16" fill="var(--sun)" stroke="#d99a1e" stroke-width="2"/>
+        <ellipse class="wing" cx="136" cy="128" rx="9" ry="16" fill="var(--sun)" stroke="#d99a1e" stroke-width="2"/>
+        <circle cx="86" cy="110" r="4.5" fill="#12201a"/><circle cx="114" cy="110" r="4.5" fill="#12201a"/>
+        <path d="M94 121 L106 121 L100 130Z" fill="#ee8a2a"/>
+      </g>
+      <use href="#eggp" class="shell" clip-path="url(#cbot)"/>
+      <g class="top"><use href="#eggp" class="shell" clip-path="url(#ctop)"/></g>
+      <polyline class="crack" points="28,140 50,122 75,142 100,122 125,142 150,122 172,140"/>
+    </g>
+  </svg>
+  <!-- 3. Breathe -->
+  <svg class="breathe hide" viewBox="0 0 200 200" aria-hidden="true">
+    <circle class="ring" cx="100" cy="100" r="70"/>
+    <circle class="ring b" cx="100" cy="100" r="70"/>
+    <circle class="orb" cx="100" cy="100" r="72" fill="var(--leaf)"/>
+  </svg>
+  <span id="name">Open</span>
+</a>
+<a id="again" href="#">Tap again to open</a>
+<div id="flood"></div>
+<p id="hint"></p>
+<nav id="nav"></nav>
+<script>
+// Same app links as the live launcher (index.html).
+var q=new URLSearchParams(location.hash.slice(1)),app=q.get('app')||'obsidian',c=q.get('content')||'';
+var mode=q.get('mode')==='overwrite'?'overwrite':'append';
+var android=/Android/i.test(navigator.userAgent),daily='daily'+(c?'?'+mode+'=true&content='+encodeURIComponent(c):'');
+var APPS={
+  headspace:{name:'Headspace',url:android?'intent://home#Intent;scheme=headspace;package=com.getsomeheadspace.android;S.browser_fallback_url='+encodeURIComponent('https://www.headspace.com/')+';end':'https://www.headspace.com/'},
+  obsidian:{name:'Obsidian',url:android?'intent://'+daily+'#Intent;scheme=obsidian;package=md.obsidian;end':'obsidian://'+daily}
+};
+var a=APPS[app]||APPS.obsidian;
+var styles={seed:1250,egg:1300,breathe:1050};   // how long each animation plays before the app opens (ms)
+var s=new URLSearchParams(location.search).get('s');if(!styles[s])s='seed';
+var go=document.getElementById('go'),svg=document.querySelector('svg.'+s),hint=document.getElementById('hint'),again=document.getElementById('again');
+svg.classList.remove('hide');
+document.getElementById('name').textContent=a.name;
+go.href=a.url;again.href=a.url;
+document.getElementById('nav').innerHTML=Object.keys(styles).map(function(k){return '<a class="'+(k===s?'cur':'')+'" href="?s='+k+location.hash+'">'+k+'</a>'}).join('');
+
+var started=false;
+go.addEventListener('click',function(e){
+  e.preventDefault();
+  if(started)return;started=true;
+  svg.classList.add('go');
+  if(s==='breathe')document.getElementById('flood').classList.add('flood-go');
+  // Open the app once the animation has played. This stays well inside the time Chrome
+  // allows after a real tap. If the app still has not opened, show a plain "Tap again" link.
+  var wait=matchMedia('(prefers-reduced-motion: reduce)').matches?200:styles[s];
+  setTimeout(function(){location.href=a.url},wait);
+  setTimeout(function(){if(document.visibilityState==='visible'&&!document.hidden)again.style.display='inline-block'},wait+2200);
+});
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&started){
+    hint.textContent='All done? Close this tab 👋';hint.classList.add('on');again.style.display='none';
+    svg.classList.remove('go');document.getElementById('flood').classList.remove('flood-go');started=false;
+  }
+});
+</script>
+</body>
+</html>
