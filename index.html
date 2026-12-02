@@ -22,10 +22,12 @@ p{color:var(--mute);margin:8px 0}
 <script>
 // Builds an Android intent:// link (Chrome docs: developer.chrome.com/docs/android/intents).
 // Chrome only launches an app from a tap, so the user taps the button once.
-var q=new URLSearchParams(location.search),app=q.get('app'),c=q.get('content')||'';
+// Options come in the URL fragment (#app=...&content=...), which browsers never send to the server.
+var q=new URLSearchParams(location.hash.slice(1)||location.search),app=q.get('app'),c=q.get('content')||'';
+var android=/Android/i.test(navigator.userAgent),daily='daily'+(c?'?append=true&content='+encodeURIComponent(c):'');
 var APPS={
-  headspace:{name:'Headspace',url:'intent://home#Intent;scheme=headspace;package=com.getsomeheadspace.android;S.browser_fallback_url='+encodeURIComponent('https://www.headspace.com/')+';end'},
-  obsidian:{name:'Obsidian',url:'intent://daily'+(c?'?append=true&content='+encodeURIComponent(c):'')+'#Intent;scheme=obsidian;package=md.obsidian;end'}
+  headspace:{name:'Headspace',url:android?'intent://home#Intent;scheme=headspace;package=com.getsomeheadspace.android;S.browser_fallback_url='+encodeURIComponent('https://www.headspace.com/')+';end':'https://www.headspace.com/'},
+  obsidian:{name:'Obsidian',url:android?'intent://'+daily+'#Intent;scheme=obsidian;package=md.obsidian;end':'obsidian://'+daily}
 };
 var a=APPS[app],go=document.getElementById('go');
 if(a){go.textContent='Open '+a.name;go.href=a.url}else{go.style.display='none';document.getElementById('msg').textContent='Unknown app.'}
