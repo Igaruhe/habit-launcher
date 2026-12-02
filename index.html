@@ -24,7 +24,9 @@ p{color:var(--mute);margin:8px 0}
 // Chrome only launches an app from a tap, so the user taps the button once.
 // Options come in the URL fragment (#app=...&content=...), which browsers never send to the server.
 var q=new URLSearchParams(location.hash.slice(1)||location.search),app=q.get('app'),c=q.get('content')||'';
-var android=/Android/i.test(navigator.userAgent),daily='daily'+(c?'?append=true&content='+encodeURIComponent(c):'');
+// mode=overwrite replaces today's daily note with the content; otherwise the content is added at the end.
+var mode=q.get('mode')==='overwrite'?'overwrite':'append';
+var android=/Android/i.test(navigator.userAgent),daily='daily'+(c?'?'+mode+'=true&content='+encodeURIComponent(c):'');
 var APPS={
   headspace:{name:'Headspace',url:android?'intent://home#Intent;scheme=headspace;package=com.getsomeheadspace.android;S.browser_fallback_url='+encodeURIComponent('https://www.headspace.com/')+';end':'https://www.headspace.com/'},
   obsidian:{name:'Obsidian',url:android?'intent://'+daily+'#Intent;scheme=obsidian;package=md.obsidian;end':'obsidian://'+daily}
