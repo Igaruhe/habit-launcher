@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Open app</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#12201a;--leaf:#1d6b45;--mute:#566960}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1611;--ink:#e8f1eb;--leaf:#5ccc8b;--mute:#9db2a6}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box;text-align:center}
+a.btn{display:block;background:var(--leaf);color:var(--bg);text-decoration:none;font-weight:700;padding:18px 24px;border-radius:14px;font-size:20px;margin:16px 0}
+p{color:var(--mute);margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<p id="msg">Tap to open the app.</p>
+<a class="btn" id="go" href="#">Open</a>
+<p><a href="javascript:history.back()" style="color:var(--leaf)">Back to Habit Hub</a></p>
+</main>
+<script>
+// Builds an Android intent:// link (Chrome docs: developer.chrome.com/docs/android/intents).
+// Chrome only launches an app from a tap, so the user taps the button once.
+var q=new URLSearchParams(location.search),app=q.get('app'),c=q.get('content')||'';
+var APPS={
+  headspace:{name:'Headspace',url:'intent://home#Intent;scheme=headspace;package=com.getsomeheadspace.android;S.browser_fallback_url='+encodeURIComponent('https://www.headspace.com/')+';end'},
+  obsidian:{name:'Obsidian',url:'intent://daily'+(c?'?append=true&content='+encodeURIComponent(c):'')+'#Intent;scheme=obsidian;package=md.obsidian;end'}
+};
+var a=APPS[app],go=document.getElementById('go');
+if(a){go.textContent='Open '+a.name;go.href=a.url}else{go.style.display='none';document.getElementById('msg').textContent='Unknown app.'}
+</script>
+</body>
+</html>
