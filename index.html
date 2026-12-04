@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Breathe, then open</title>
 <style>
-:root{color-scheme:light dark;--bg:#fbfaf6;--ink:#12201a;--leaf:#1d6b45;--mute:#7b8a82}
+:root{color-scheme:light dark;--bg:#fbfaf6;--ink:#12201a;--leaf:#1d6b45;--mute:#5f6e66}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1611;--ink:#e8f1eb;--leaf:#5ccc8b;--mute:#86998f}}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -23,8 +23,8 @@ main{display:grid;justify-items:center;gap:22px}
 #dots i.on{opacity:1}
 #name{color:var(--mute);font-size:15px}
 #again{display:none;padding:10px 18px;border-radius:999px;background:var(--leaf);color:var(--bg);font-weight:700;text-decoration:none}
-#why{position:fixed;bottom:10px;left:0;right:0;font-size:12px;color:var(--mute)}
-#why summary{list-style:none;cursor:pointer;opacity:.7}
+#why{position:fixed;bottom:0;left:0;right:0;font-size:12px;color:var(--mute)}
+#why summary{list-style:none;cursor:pointer;padding:12px 16px;display:inline-block}
 #why summary::-webkit-details-marker{display:none}
 #why p{margin:6px auto 0;max-width:320px;padding:0 16px}
 #why a{color:inherit}
@@ -45,7 +45,7 @@ main{display:grid;justify-items:center;gap:22px}
   <a id="again" href="#">Tap again to open</a>
 </main>
 <div id="flood"></div>
-<details id="why"><summary>v4 · why this breath?</summary>
+<details id="why"><summary>v5 · why this breath?</summary>
 <p>It's a "cyclic sigh": two breaths in, one long breath out. In a Stanford study, 5 minutes a day of it lifted mood a bit more than mindfulness meditation (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/">Balban et al., 2023</a>). Here it's just a mini version. Stop if you feel dizzy.</p>
 </details>
 <script>
@@ -100,7 +100,7 @@ go.addEventListener('click',function(e){
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='visible'&&leaving){
     $('flood').classList.remove('go');again.style.display='none';leaving=false;
-    cue.textContent='Done? Close this tab 👋';nm.classList.add('fade');how.classList.add('fade');
+    cue.textContent='Done 👋';nm.classList.add('fade');how.classList.add('fade');
   }
 });
 </script>
