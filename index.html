@@ -45,7 +45,7 @@ main{display:grid;justify-items:center;gap:22px}
   <a id="again" href="#">Tap again to open</a>
 </main>
 <div id="flood"></div>
-<details id="why"><summary>v5 · why this breath?</summary>
+<details id="why"><summary>v6 · why this breath?</summary>
 <p>It's a "cyclic sigh": two breaths in, one long breath out. In a Stanford study, 5 minutes a day of it lifted mood a bit more than mindfulness meditation (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/">Balban et al., 2023</a>). Here it's just a mini version. Stop if you feel dizzy.</p>
 </details>
 <script>
@@ -53,7 +53,9 @@ main{display:grid;justify-items:center;gap:22px}
 // (#app=...&content=...&mode=overwrite), which browsers never send to the server.
 var q=new URLSearchParams(location.hash.slice(1)||location.search),app=q.get('app'),c=q.get('content')||'';
 var mode=q.get('mode')==='overwrite'?'overwrite':'append';
-var android=/Android/i.test(navigator.userAgent),daily='daily'+(c?'?'+mode+'=true&content='+encodeURIComponent(c):'');
+var android=/Android/i.test(navigator.userAgent),file=q.get('file');
+// With file=<vault path>, write with the `new` action, which honours overwrite (the `daily` action merges and appends instead).
+var daily=file&&c?'new?file='+encodeURIComponent(file)+'&'+mode+'=true&content='+encodeURIComponent(c):'daily'+(c?'?'+mode+'=true&content='+encodeURIComponent(c):'');
 var APPS={
   headspace:{name:'Headspace',url:android?'intent://home#Intent;scheme=headspace;package=com.getsomeheadspace.android;S.browser_fallback_url='+encodeURIComponent('https://www.headspace.com/')+';end':'https://www.headspace.com/'},
   obsidian:{name:'Obsidian',url:android?'intent://'+daily+'#Intent;scheme=obsidian;package=md.obsidian;end':'obsidian://'+daily}
